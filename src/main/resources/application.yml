@@ -1,0 +1,33 @@
+# ============================================
+# 在线考试系统 - 后端配置
+# ============================================
+
+server:
+  port: 3800                 # 服务端口，Apifox 基础地址: http://localhost:3800/api
+  servlet:
+    context-path: /api       # 接口统一前缀 /api
+
+spring:
+  application:
+    name: online-exam-system
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/online_exam?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: "123456"
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true   # 数据库下划线字段自动映射 Java 驼峰属性
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl   # 控制台打印 SQL（演示时有用）
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto         # 主键自增
+
+logging:
+  level:
+    com.onlineexam: debug
