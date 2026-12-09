@@ -3,9 +3,11 @@ package com.onlineexam.controller;
 import com.onlineexam.common.Result;
 import com.onlineexam.dto.QuestionRequest;
 import com.onlineexam.entity.Course;
+import com.onlineexam.entity.ExamRecord;
 import com.onlineexam.entity.Question;
 import com.onlineexam.entity.User;
 import com.onlineexam.service.TeacherService;
+import com.onlineexam.vo.ExamRecordVO;
 import com.onlineexam.vo.TeacherInfoVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -77,5 +79,19 @@ public class TeacherController {
                                        @PathVariable Long questionId) {
         teacherService.deleteQuestion(currentUser.getId(), questionId);
         return Result.ok();
+    }
+
+    /** 全部考生的成绩列表（三表 JOIN：姓名、科目、成绩、考试时间） */
+    @GetMapping("/exam-records")
+    public Result<List<ExamRecordVO>> examRecords(@RequestAttribute("currentUser") User currentUser) {
+        return Result.ok(teacherService.listAllExamRecords());
+    }
+
+    /** 某学生某课程的全部考试记录（重考多次展示每次成绩） */
+    @GetMapping("/exam-records/student/{studentId}/course/{courseId}")
+    public Result<List<ExamRecord>> studentCourseRecords(@RequestAttribute("currentUser") User currentUser,
+                                                         @PathVariable Long studentId,
+                                                         @PathVariable Long courseId) {
+        return Result.ok(teacherService.listStudentCourseRecords(studentId, courseId));
     }
 }

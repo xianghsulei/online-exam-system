@@ -3,12 +3,15 @@ package com.onlineexam.service.impl;
 import com.onlineexam.common.BizException;
 import com.onlineexam.dto.QuestionRequest;
 import com.onlineexam.entity.Course;
+import com.onlineexam.entity.ExamRecord;
 import com.onlineexam.entity.Question;
 import com.onlineexam.entity.User;
 import com.onlineexam.mapper.CourseMapper;
+import com.onlineexam.mapper.ExamRecordMapper;
 import com.onlineexam.mapper.QuestionMapper;
 import com.onlineexam.mapper.UserMapper;
 import com.onlineexam.service.TeacherService;
+import com.onlineexam.vo.ExamRecordVO;
 import com.onlineexam.vo.TeacherInfoVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +34,9 @@ public class TeacherServiceImpl implements TeacherService {
 
     @Autowired
     private QuestionMapper questionMapper;
+
+    @Autowired
+    private ExamRecordMapper examRecordMapper;
 
     // ==================== 个人信息 ====================
 
@@ -101,6 +107,20 @@ public class TeacherServiceImpl implements TeacherService {
         getOwnCourse(teacherId, question.getCourseId());
         // 成绩表存的是交卷时的分数快照，删题不影响历史成绩记录
         questionMapper.deleteById(questionId);
+    }
+
+    // ==================== 考试情况查询 ====================
+
+    @Override
+    public List<ExamRecordVO> listAllExamRecords() {
+        // 需求：教师查看所有考生的成绩（姓名、科目、成绩、考试时间）——三表 JOIN 手写 SQL #3
+        return examRecordMapper.selectAllWithNames();
+    }
+
+    @Override
+    public List<ExamRecord> listStudentCourseRecords(Long studentId, Long courseId) {
+        // 某学生某课程的全部记录：每次考试一条，重考多次就返回多次——手写 SQL #4
+        return examRecordMapper.selectByStudentAndCourse(studentId, courseId);
     }
 
     // ==================== 私有助手方法 ====================
