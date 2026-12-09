@@ -128,3 +128,16 @@ INSERT IGNORE INTO exam_record (id, student_id, course_id, score, total_score, s
 (2, 2, 1, 95, 100, '2026-11-20 14:30:00'),
 (3, 3, 1, 60, 100, '2026-11-15 09:20:00'),
 (4, 3, 2, 70, 100, '2026-11-18 16:45:00');
+
+-- 补充演示数据（Day5 新增）：第二位教师 teacher02 + 她的课和题，
+-- 用于演示"只能操作自己课程的题目"越权校验（teacher01 动她的题会被 403）
+INSERT IGNORE INTO `user` (id, username, password, role, name, gender, phone, college, employee_no, student_no) VALUES
+(4, 'teacher02', 'e10adc3949ba59abbe56e057f20f883e', 'teacher', '李芳', '女', '13600136000', '计算机学院', 'T1002', NULL);
+
+INSERT IGNORE INTO course (id, course_name, teacher_id) VALUES
+(3, '计算机网络', 4);
+
+INSERT IGNORE INTO question (id, course_id, content, option_a, option_b, option_c, option_d, answer, score) VALUES
+(21, 3, 'OSI 七层模型中，网络层的主要设备是？', '集线器', '路由器', '交换机', '中继器', 'B', 10),
+(22, 3, 'HTTP 协议默认使用的端口是？', '21', '25', '80', '443', 'C', 10),
+(23, 3, 'IP 地址 192.168.1.1 属于哪类地址？', 'A类', 'B类', 'C类', 'D类', 'C', 10);

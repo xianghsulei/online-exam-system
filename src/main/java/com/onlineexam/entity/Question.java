@@ -3,7 +3,6 @@ package com.onlineexam.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -37,8 +36,11 @@ public class Question {
     /** 选项D */
     private String optionD;
 
-    /** 正确答案：A/B/C/D，返回 JSON 时忽略，防止学生端拿到答案 */
-    @JsonIgnore
+    /**
+     * 正确答案：A/B/C/D
+     * 教师端接口返回实体（含答案，管理题目需要看答案）；
+     * 学生端考试接口返回 QuestionVO（结构上不含答案字段）——答案隔离在输出层做，不在实体层锁
+     */
     private String answer;
 
     /** 分值 */
