@@ -1,15 +1,18 @@
 package com.onlineexam.controller;
 
 import com.onlineexam.common.Result;
+import com.onlineexam.dto.SubmitExamRequest;
 import com.onlineexam.dto.UpdateStudentRequest;
 import com.onlineexam.entity.User;
 import com.onlineexam.service.StudentService;
 import com.onlineexam.vo.QuestionVO;
 import com.onlineexam.vo.StudentCourseVO;
 import com.onlineexam.vo.StudentInfoVO;
+import com.onlineexam.vo.SubmitExamResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -57,5 +60,13 @@ public class StudentController {
     public Result<List<QuestionVO>> exam(@RequestAttribute("currentUser") User currentUser,
                                          @PathVariable Long courseId) {
         return Result.ok(studentService.startExam(currentUser.getId(), courseId));
+    }
+
+    /** 交卷：服务端批改、保存成绩、返回分数 */
+    @PostMapping("/courses/{courseId}/submit")
+    public Result<SubmitExamResponse> submit(@RequestAttribute("currentUser") User currentUser,
+                                             @PathVariable Long courseId,
+                                             @Valid @RequestBody SubmitExamRequest request) {
+        return Result.ok(studentService.submitExam(currentUser.getId(), courseId, request));
     }
 }

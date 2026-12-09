@@ -41,4 +41,15 @@ public interface ExamRecordMapper extends BaseMapper<ExamRecord> {
             "ORDER BY submit_time ASC")
     List<ExamRecord> selectByStudentAndCourse(@Param("studentId") Long studentId,
                                               @Param("courseId") Long courseId);
+
+    /**
+     * 手写 SQL #6：某学生某课程的考试次数（COUNT 聚合）
+     * 用途：交卷的"重考门槛"——已考过（次数>0）且没点重考就拒绝
+     * 为什么手写：这是真正的"数据库聚合需求"（只关心数量，不取行），
+     * COUNT(*) 比查回全部行再在 Java 里数高效得多
+     */
+    @Select("SELECT COUNT(*) FROM exam_record " +
+            "WHERE student_id = #{studentId} AND course_id = #{courseId}")
+    Long selectAttemptCount(@Param("studentId") Long studentId,
+                            @Param("courseId") Long courseId);
 }

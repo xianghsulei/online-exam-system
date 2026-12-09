@@ -1,9 +1,11 @@
 package com.onlineexam.service;
 
+import com.onlineexam.dto.SubmitExamRequest;
 import com.onlineexam.dto.UpdateStudentRequest;
 import com.onlineexam.vo.QuestionVO;
 import com.onlineexam.vo.StudentCourseVO;
 import com.onlineexam.vo.StudentInfoVO;
+import com.onlineexam.vo.SubmitExamResponse;
 
 import java.util.List;
 
@@ -23,4 +25,7 @@ public interface StudentService {
 
     /** 开始考试：返回考题（不含答案），只能考自己选的课 */
     List<QuestionVO> startExam(Long studentId, Long courseId);
+
+    /** 交卷：服务端批改、保存成绩、返回分数；已考过需 retake=true 才能重考 */
+    SubmitExamResponse submitExam(Long studentId, Long courseId, SubmitExamRequest request);
 }
