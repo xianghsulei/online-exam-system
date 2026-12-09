@@ -1,15 +1,24 @@
 package com.onlineexam.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.onlineexam.common.BizException;
 import com.onlineexam.dto.UpdateStudentRequest;
+import com.onlineexam.entity.Question;
+import com.onlineexam.entity.StudentCourse;
 import com.onlineexam.entity.User;
+import com.onlineexam.mapper.QuestionMapper;
 import com.onlineexam.mapper.StudentCourseMapper;
 import com.onlineexam.mapper.UserMapper;
 import com.onlineexam.service.StudentService;
+import com.onlineexam.vo.QuestionVO;
+import com.onlineexam.vo.StudentCourseVO;
 import com.onlineexam.vo.StudentInfoVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 学生端服务实现
@@ -23,6 +32,9 @@ public class StudentServiceImpl implements StudentService {
 
     @Autowired
     private StudentCourseMapper studentCourseMapper;
+
+    @Autowired
+    private QuestionMapper questionMapper;
 
     @Override
     public StudentInfoVO getInfo(Long studentId) {
@@ -53,5 +65,38 @@ public class StudentServiceImpl implements StudentService {
         update.setPhone(request.getPhone());
         update.setCollege(request.getCollege());
         userMapper.updateById(update);
+    }
+
+    // ==================== 考试 ====================
+
+    @Override
+    public List<StudentCourseVO> listMyCourses(Long studentId) {
+        // 手写 SQL #5：LEFT JOIN + GROUP BY + COUNT/MAX 聚合，一次查出每门课的考试状态
+        return studentCourseMapper.selectWithExamStatus(studentId);
+    }
+
+    @Override
+    public List<QuestionVO> startExam(Long studentId, Long courseId) {
+        // ① 只能考自己选的课：选课表里查不到"我-这门课"的记录就拒绝
+        Long count = studentCourseMapper.selectCount(
+                new LambdaQueryWrapper<StudentCourse>()
+                        .eq(StudentCourse::getStudentId, studentId)
+                        .eq(StudentCourse::getCourseId, courseId));
+        if (count == 0) {
+            throw new BizException(403, "未选修该课程，无法参加考试");
+        }
+
+        // ② 查题（复用教师端的手写 SQL #2）
+        List<Question> questions = questionMapper.selectByCourseId(courseId);
+
+        // ③ 逐个转成 QuestionVO：结构上没有 answer/courseId 字段，
+        //    copyProperties 只拷同名属性——答案在源头就进不了返回结构
+        List<QuestionVO> result = new ArrayList<>();
+        for (Question q : questions) {
+            QuestionVO vo = new QuestionVO();
+            BeanUtils.copyProperties(q, vo);
+            result.add(vo);
+        }
+        return result;
     }
 }

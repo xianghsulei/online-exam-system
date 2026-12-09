@@ -4,9 +4,12 @@ import com.onlineexam.common.Result;
 import com.onlineexam.dto.UpdateStudentRequest;
 import com.onlineexam.entity.User;
 import com.onlineexam.service.StudentService;
+import com.onlineexam.vo.QuestionVO;
+import com.onlineexam.vo.StudentCourseVO;
 import com.onlineexam.vo.StudentInfoVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
+import java.util.List;
 
 /**
  * 学生端接口
@@ -40,5 +44,18 @@ public class StudentController {
                                    @Valid @RequestBody UpdateStudentRequest request) {
         studentService.updateInfo(currentUser.getId(), request);
         return Result.ok();
+    }
+
+    /** 我的课程列表（含考试状态：次数/最高分） */
+    @GetMapping("/courses")
+    public Result<List<StudentCourseVO>> courses(@RequestAttribute("currentUser") User currentUser) {
+        return Result.ok(studentService.listMyCourses(currentUser.getId()));
+    }
+
+    /** 开始考试：返回考题（不含答案） */
+    @GetMapping("/courses/{courseId}/exam")
+    public Result<List<QuestionVO>> exam(@RequestAttribute("currentUser") User currentUser,
+                                         @PathVariable Long courseId) {
+        return Result.ok(studentService.startExam(currentUser.getId(), courseId));
     }
 }
