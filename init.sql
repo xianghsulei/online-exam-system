@@ -1,8 +1,13 @@
 -- ============================================
 -- 在线考试系统 - 数据库初始化脚本
--- 执行方式：mysql -uroot -p123456 < init.sql
--- 可重复执行（IF NOT EXISTS 保证幂等）
+-- 执行方式：mysql --default-character-set=utf8mb4 -uroot -p123456 < init.sql
+-- ⚠️ 必须带 --default-character-set=utf8mb4：
+--    Windows 的 mysql 客户端默认按 GBK 读取文件，直接导入会把中文存成乱码
+-- 可重复执行（IF NOT EXISTS / INSERT IGNORE 保证幂等）
 -- ============================================
+
+-- 双保险：会话强制 UTF-8（防止客户端默认 GBK 导致中文乱码）
+SET NAMES utf8mb4;
 
 CREATE DATABASE IF NOT EXISTS online_exam DEFAULT CHARACTER SET utf8mb4;
 USE online_exam;

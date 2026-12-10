@@ -16,7 +16,8 @@
 
 ```bash
 # 1. 初始化数据库（建表 + 演示数据，可重复执行）
-mysql -uroot -p123456 < init.sql
+# ⚠️ 必须带 --default-character-set=utf8mb4，否则 Windows 客户端按 GBK 读文件，中文会入库成乱码
+mysql --default-character-set=utf8mb4 -uroot -p123456 < init.sql
 
 # 2. 启动服务（端口 3800，接口前缀 /api）
 mvn spring-boot:run
