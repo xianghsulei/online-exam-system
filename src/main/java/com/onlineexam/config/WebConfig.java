@@ -5,17 +5,13 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/**
- * Web 配置：注册登录拦截器
- *
- * 拦截 /teacher/** 和 /student/** 两个业务前缀的所有请求。
- * 注意：application.yml 配了 context-path: /api，
- *      但拦截器路径匹配的是"去掉 /api 之后"的路径，
- *      即 /teacher/** 实际匹配 /api/teacher/**。
- * 登录接口 /api/auth/login 不在拦截范围内，天然无需登录即可访问。
- */
+
+ //Web 配置类用来注册登录拦截器
+ //指定拦截教师端和学生端所有接口；登录接口不拦截，保证用户可以先登录获取 token。
+
+//告诉 Spring，这是一个配置类，项目启动的时候自动执行里面的配置
 @Configuration
-public class WebConfig implements WebMvcConfigurer {
+public class WebConfig implements WebMvcConfigurer {                          //SpringMVC 的自定义配置
 
     @Autowired
     private LoginInterceptor loginInterceptor;

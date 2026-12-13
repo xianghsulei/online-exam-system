@@ -8,45 +8,43 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-/**
- * 用户实体：教师和学生共表，role 区分
- */
+//用户实体：教师和学生共表，role 区分
 @Data
 @TableName("`user`")
 public class User {
 
-    /** 主键ID（自增） */
+    //主键ID
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    /** 登录账号 */
+    //登录账号
     private String username;
 
-    /** 登录密码（MD5 加密存储），返回 JSON 时忽略，防止泄露 */
+    //登录密码（MD5 加密存储），返回 JSON 时忽略
     @JsonIgnore
     private String password;
 
-    /** 角色：teacher-教师 / student-学生 */
+    //角色
     private String role;
 
-    /** 姓名 */
+    //姓名
     private String name;
 
-    /** 性别 */
+    //性别
     private String gender;
 
-    /** 手机号 */
+    //手机号
     private String phone;
 
-    /** 所在学院 */
+    //所在学院
     private String college;
 
-    /** 工号（教师专用） */
+    //工号
     private String employeeNo;
 
-    /** 学号（学生专用） */
+    //学号
     private String studentNo;
 
-    /** 创建时间 */
+    //创建时间
     private LocalDateTime createTime;
 }

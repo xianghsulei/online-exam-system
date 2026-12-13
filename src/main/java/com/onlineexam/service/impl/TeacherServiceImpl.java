@@ -19,10 +19,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-/**
- * 教师端服务实现
- * 鉴权由 LoginInterceptor 统一完成，这里只做业务规则校验
- */
+ //教师端服务实现
+ //鉴权由 LoginInterceptor 统一完成，这里只做业务规则校验
 @Service
 public class TeacherServiceImpl implements TeacherService {
 
@@ -39,7 +37,7 @@ public class TeacherServiceImpl implements TeacherService {
     private ExamRecordMapper examRecordMapper;
 
     // ==================== 个人信息 ====================
-
+    //重写
     @Override
     public TeacherInfoVO getInfo(Long teacherId) {
         User user = userMapper.selectById(teacherId);
@@ -47,27 +45,29 @@ public class TeacherServiceImpl implements TeacherService {
             throw new BizException("用户不存在");
         }
         TeacherInfoVO vo = new TeacherInfoVO();
-        BeanUtils.copyProperties(user, vo);
+        BeanUtils.copyProperties(user, vo);         //Spring 提供的工具。如果 user 和 vo 里面属性名字一样，就自动把值复制过去，不用手动写一堆 setName、setUsername。
         vo.setCourses(courseMapper.selectByTeacherId(teacherId));
         return vo;
     }
 
     @Override
     public List<Course> listMyCourses(Long teacherId) {
-        return courseMapper.selectByTeacherId(teacherId);
+        return courseMapper.selectByTeacherId(teacherId);     //调用Mapper查所有课
     }
+
+
 
     // ==================== 考题管理 ====================
 
     @Override
     public List<Question> listQuestions(Long teacherId, Long courseId) {
         getOwnCourse(teacherId, courseId);      // 越权校验：不是自己的课直接抛 403
-        return questionMapper.selectByCourseId(courseId);   // 手写 SQL #2
+        return questionMapper.selectByCourseId(courseId);   //题目
     }
 
     @Override
     public void addQuestion(Long teacherId, QuestionRequest request) {
-        getOwnCourse(teacherId, request.getCourseId());     // 只能往自己的课里加题
+        getOwnCourse(teacherId, request.getCourseId());     // 校验，自己的课才能加题
         validateAnswer(request);                            // 答案格式、分值校验
 
         Question question = new Question();
@@ -81,7 +81,7 @@ public class TeacherServiceImpl implements TeacherService {
         if (question == null) {
             throw new BizException("题目不存在");
         }
-        // 按"题目当前所属课程"校验归属——请求里的 courseId 不参与更新（题目不能换课）
+        //courseId 不参与更新（题目不能换课）
         getOwnCourse(teacherId, question.getCourseId());
         validateAnswer(request);
 
@@ -105,30 +105,31 @@ public class TeacherServiceImpl implements TeacherService {
             throw new BizException("题目不存在");
         }
         getOwnCourse(teacherId, question.getCourseId());
-        // 成绩表存的是交卷时的分数快照，删题不影响历史成绩记录
+        //删题不影响历史成绩记录
         questionMapper.deleteById(questionId);
     }
+
+
 
     // ==================== 考试情况查询 ====================
 
     @Override
     public List<ExamRecordVO> listAllExamRecords() {
-        // 需求：教师查看所有考生的成绩（姓名、科目、成绩、考试时间）——三表 JOIN 手写 SQL #3
+        //调用手写多表关联SQL
         return examRecordMapper.selectAllWithNames();
     }
 
     @Override
     public List<ExamRecord> listStudentCourseRecords(Long studentId, Long courseId) {
-        // 某学生某课程的全部记录：每次考试一条，重考多次就返回多次——手写 SQL #4
+        // 某学生某课程的全部记录-手写 SQL
         return examRecordMapper.selectByStudentAndCourse(studentId, courseId);
     }
 
-    // ==================== 私有助手方法 ====================
+    // ==================== 私有辅助方法 ====================
 
-    /**
-     * 越权校验：课程必须存在，且必须是当前教师教的
-     * 4 个考题接口都先过这一关——"只能操作自己课程的题目"的业务规则只写一处
-     */
+     //越权校验
+
+     //只能操作自己课程的题目
     private Course getOwnCourse(Long teacherId, Long courseId) {
         Course course = courseMapper.selectById(courseId);
         if (course == null) {
@@ -140,11 +141,9 @@ public class TeacherServiceImpl implements TeacherService {
         return course;
     }
 
-    /**
-     * 答案与分值业务校验
-     */
+    //规范
     private void validateAnswer(QuestionRequest request) {
-        String answer = request.getAnswer().trim().toUpperCase();   // 容错：小写 a 也接受，统一转大写
+        String answer = request.getAnswer().trim().toUpperCase();   //统一转大写
         if (!"A".equals(answer) && !"B".equals(answer) && !"C".equals(answer) && !"D".equals(answer)) {
             throw new BizException("正确答案只能是A/B/C/D");
         }
